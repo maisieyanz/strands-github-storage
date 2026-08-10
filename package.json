@@ -1,0 +1,68 @@
+{
+  "name": "strands-github-storage",
+  "version": "0.1.0",
+  "description": "GitHub-repository Storage backend for Strands Agents — persists keys as versioned, diffable files in a repo.",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist node_modules",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src test",
+    "lint:fix": "eslint src test --fix",
+    "format": "prettier --write src test",
+    "format:check": "prettier --check src test",
+    "type-check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "check": "npm run format:check && npm run lint && npm run type-check && npm run test"
+  },
+  "keywords": [
+    "strands",
+    "agents",
+    "ai",
+    "storage",
+    "github"
+  ],
+  "author": "Maisie Yan <maisiey78@gmail.com>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maisieyanz/strands-github-storage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maisieyanz/strands-github-storage/issues"
+  },
+  "homepage": "https://github.com/maisieyanz/strands-github-storage#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@octokit/rest": "^22.0.0"
+  },
+  "peerDependencies": {
+    "@strands-agents/sdk": ">=1.0.0 <2.0.0"
+  },
+  "devDependencies": {
+    "@strands-agents/sdk": "^1.10.0",
+    "@types/node": "^22.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^4.1.10"
+  }
+}
