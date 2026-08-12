@@ -6,3 +6,13 @@ coverage/
 .env.local
 .DS_Store
 *.tsbuildinfo
+
+# Python
+.venv/
+build/
+*.egg-info/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/

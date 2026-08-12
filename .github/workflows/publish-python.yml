@@ -1,0 +1,91 @@
+name: Publish Python to PyPI
+
+# Triggered when a release is published with a tag prefixed `python-v`
+# (e.g. `python-v0.1.0`). The version published is whatever is currently in
+# python/pyproject.toml — bump it before tagging.
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: python
+
+jobs:
+  check-tag:
+    name: Check tag is python-v*
+    runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.check.outputs.should_publish }}
+    steps:
+      - id: check
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ "$TAG_NAME" == python-v* ]]; then
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    name: Run checks
+    needs: check-tag
+    if: needs.check-tag.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run checks
+        run: |
+          ruff format --check src tests
+          ruff check src tests
+          mypy src
+          pytest
+
+  publish:
+    name: Publish to PyPI
+    needs: check
+    runs-on: ubuntu-latest
+    # Create a `pypi` environment in repo settings to gate publishes behind
+    # required reviewers. Uses PyPI trusted publishing (OIDC) — configure this
+    # repo + workflow + environment as a trusted publisher on PyPI, so no
+    # long-lived token is stored as a secret.
+    environment:
+      name: pypi
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build distribution
+        run: |
+          pip install build
+          python -m build
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist/
